@@ -66,6 +66,8 @@ eth0             UP             10.10.1.34/24 metric 100 fe80::d20d:1dff:fedf:45
 Перед созданием: в`main.tf` заменить:
 - `cloud_id` и `folder_id` в блоке `provider`: свои id облака и папки;
 - публичный SSH-ключ в `metadata.ssh-keys`: свой публичны ssh-ключ.
+
+Создание:
 ```bash
 $env:YC_TOKEN = yc iam create-token
 terraform init
@@ -306,6 +308,204 @@ eth0             UP             10.10.1.32/24 metric 100 fe80::d20d:13ff:fe98:32
 - Диапазон подсети:`10.10.1.0/24`
 - Внутренний IP ВМ:`10.10.1.32`
 - Внешний IP:`89.169.145.181`
+
+Уничтожение:
+```bash
+PS C:\Users\Admin\PycharmProjects\hw_4_cloud\6> terraform destroy
+data.yandex_compute_image.ubuntu: Reading...
+yandex_vpc_network.net: Refreshing state... [id=enp5gk79d221tj1sp60j]
+data.yandex_compute_image.ubuntu: Read complete after 0s [id=fd80esghkdgllqnqvf9a]
+yandex_vpc_subnet.subnet: Refreshing state... [id=e9bo4dsk2vltlqocgg78]
+yandex_vpc_security_group.sg: Refreshing state... [id=enpb3l4unc8t9giifugo]
+yandex_compute_instance.vm: Refreshing state... [id=fhmjj0pdn5tht5fa3b1h]
+
+Terraform used the selected providers to generate the following execution plan. Resource actions are indicated with the
+following symbols:
+  - destroy
+
+Terraform will perform the following actions:
+
+  # yandex_compute_instance.vm will be destroyed
+  - resource "yandex_compute_instance" "vm" {
+      - created_at                = "2026-12-13T15:41:01Z" -> null
+      - folder_id                 = "b1g3do3n9vgu20bgtvbu" -> null
+      - fqdn                      = "hw4-vm.ru-central1.internal" -> null
+      - hardware_generation       = [
+          - {
+              - generation2_features = []
+              - legacy_features      = [
+                  - {
+                      - pci_topology = "PCI_TOPOLOGY_V2"
+                    },
+                ]
+            },
+        ] -> null
+      - hostname                  = "hw4-vm" -> null
+      - id                        = "fhmjj0pdn5tht5fa3b1h" -> null
+      - labels                    = {} -> null
+      - metadata                  = {
+          - "ssh-keys" = "ubuntu:ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFOD/DPLRbrZi1xRZUsC25zn/JF5C8ITlMBG7q7mrGMH admin@DESKTOP-UTLULQU"
+        } -> null
+      - name                      = "hw4-vm" -> null
+      - network_acceleration_type = "standard" -> null
+      - platform_id               = "standard-v3" -> null
+      - status                    = "running" -> null
+      - zone                      = "ru-central1-a" -> null
+        # (5 unchanged attributes hidden)
+
+      - boot_disk {
+          - auto_delete = true -> null
+          - device_name = "fhmu89j1c2b5c434a15o" -> null
+          - disk_id     = "fhmu89j1c2b5c434a15o" -> null
+          - mode        = "READ_WRITE" -> null
+
+          - initialize_params {
+              - block_size  = 4096 -> null
+              - image_id    = "fd80esghkdgllqnqvf9a" -> null
+                name        = null
+              - size        = 10 -> null
+              - type        = "network-hdd" -> null
+                # (3 unchanged attributes hidden)
+            }
+        }
+
+      - metadata_options {
+          - aws_v1_http_endpoint = 1 -> null
+          - aws_v1_http_token    = 2 -> null
+          - aws_v2_http_endpoint = 1 -> null
+          - aws_v2_http_token    = 1 -> null
+          - gce_http_endpoint    = 1 -> null
+          - gce_http_token       = 1 -> null
+        }
+
+      - network_interface {
+          - index              = 0 -> null
+          - ip_address         = "10.10.1.32" -> null
+          - ipv4               = true -> null
+          - ipv6               = false -> null
+          - mac_address        = "d0:0d:13:98:32:db" -> null
+          - nat                = true -> null
+          - nat_ip_address     = "89.169.145.181" -> null
+          - nat_ip_version     = "IPV4" -> null
+          - security_group_ids = [
+              - "enpb3l4unc8t9giifugo",
+            ] -> null
+          - subnet_id          = "e9bo4dsk2vltlqocgg78" -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - placement_policy {
+          - host_affinity_rules       = [] -> null
+          - placement_group_partition = 0 -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - resources {
+          - core_fraction = 20 -> null
+          - cores         = 2 -> null
+          - gpus          = 0 -> null
+          - memory        = 2 -> null
+        }
+
+      - scheduling_policy {
+          - preemptible = false -> null
+        }
+    }
+
+  # yandex_vpc_network.net will be destroyed
+  - resource "yandex_vpc_network" "net" {
+      - created_at                = "2026-12-13T15:40:54Z" -> null
+      - default_security_group_id = "enpbf7r572i8orhlc82d" -> null
+      - folder_id                 = "b1g3do3n9vgu20bgtvbu" -> null
+      - id                        = "enp5gk79d221tj1sp60j" -> null
+      - labels                    = {} -> null
+      - name                      = "hw4" -> null
+      - subnet_ids                = [
+          - "e9bo4dsk2vltlqocgg78",
+        ] -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # yandex_vpc_security_group.sg will be destroyed
+  - resource "yandex_vpc_security_group" "sg" {
+      - created_at  = "2026-12-13T15:41:00Z" -> null
+      - folder_id   = "b1g3do3n9vgu20bgtvbu" -> null
+      - id          = "enpb3l4unc8t9giifugo" -> null
+      - labels      = {} -> null
+      - name        = "hw4-vm-sg" -> null
+      - network_id  = "enp5gk79d221tj1sp60j" -> null
+      - status      = "ACTIVE" -> null
+        # (1 unchanged attribute hidden)
+
+      - egress {
+          - from_port         = -1 -> null
+          - id                = "enpth61o3n7m32kbum4u" -> null
+          - labels            = {} -> null
+          - port              = -1 -> null
+          - protocol          = "ANY" -> null
+          - to_port           = -1 -> null
+          - v4_cidr_blocks    = [
+              - "0.0.0.0/0",
+            ] -> null
+          - v6_cidr_blocks    = [] -> null
+            # (3 unchanged attributes hidden)
+        }
+
+      - ingress {
+          - from_port         = -1 -> null
+          - id                = "enpqde2ifke1q7l5n9co" -> null
+          - labels            = {} -> null
+          - port              = 22 -> null
+          - protocol          = "TCP" -> null
+          - to_port           = -1 -> null
+          - v4_cidr_blocks    = [
+              - "0.0.0.0/0",
+            ] -> null
+          - v6_cidr_blocks    = [] -> null
+            # (3 unchanged attributes hidden)
+        }
+    }
+
+  # yandex_vpc_subnet.subnet will be destroyed
+  - resource "yandex_vpc_subnet" "subnet" {
+      - created_at     = "2026-12-13T15:40:57Z" -> null
+      - folder_id      = "b1g3do3n9vgu20bgtvbu" -> null
+      - id             = "e9bo4dsk2vltlqocgg78" -> null
+      - labels         = {} -> null
+      - name           = "hw4-subnet" -> null
+      - network_id     = "enp5gk79d221tj1sp60j" -> null
+      - v4_cidr_blocks = [
+          - "10.10.1.0/24",
+        ] -> null
+      - v6_cidr_blocks = [] -> null
+      - zone           = "ru-central1-a" -> null
+        # (2 unchanged attributes hidden)
+    }
+
+Plan: 0 to add, 0 to change, 4 to destroy.
+
+Changes to Outputs:
+  - ex_ip = "89.169.145.181" -> null
+
+Do you really want to destroy all resources?
+  Terraform will destroy all your managed infrastructure, as shown above.
+  There is no undo. Only 'yes' will be accepted to confirm.
+
+  Enter a value: yes
+
+yandex_compute_instance.vm: Destroying... [id=fhmjj0pdn5tht5fa3b1h]
+yandex_compute_instance.vm: Still destroying... [id=fhmjj0pdn5tht5fa3b1h, 00m10s elapsed]
+yandex_compute_instance.vm: Still destroying... [id=fhmjj0pdn5tht5fa3b1h, 00m20s elapsed]
+yandex_compute_instance.vm: Destruction complete after 26s
+yandex_vpc_subnet.subnet: Destroying... [id=e9bo4dsk2vltlqocgg78]
+yandex_vpc_security_group.sg: Destroying... [id=enpb3l4unc8t9giifugo]
+yandex_vpc_security_group.sg: Destruction complete after 1s
+yandex_vpc_subnet.subnet: Destruction complete after 5s
+yandex_vpc_network.net: Destroying... [id=enp5gk79d221tj1sp60j]
+yandex_vpc_network.net: Destruction complete after 0s
+
+Destroy complete! Resources: 4 destroyed.
+```
 
 ## 8 баллов — ВМ за балансировщиком
 
