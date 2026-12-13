@@ -1,14 +1,16 @@
 # ДЗ-4: облака
+- **ФИО**: Миних Альберт Александрович
+- **Ожидаемые баллы:** 7 (6 + 1 бонус за Terraform на уровне 6)
 ## 4 балла — зарегистрироваться в облаке
 
-![4.png](4.png)
+![4.png](4/4.png)
 
-## 6 баллов — создать ВМ и сеть
+## 6 баллов — создать ВМ и сеть(через консоль)
 
-![6-net.png](6-net.png)
-![6-subnet.png](6-subnet.png)
-![6-vm1.png](6-vm1.png)
-![6-vm2.png](6-vm2.png)
+![6-net.png](6/6-net.png)
+![6-subnet.png](6/6-subnet.png)
+![6-vm1.png](6/6-vm1.png)
+![6-vm2.png](6/6-vm2.png)
 ```
 PS C:\Windows\system32> ssh captainlevi@51.250.75.242
 The authenticity of host '51.250.75.242 (51.250.75.242)' can't be established.
@@ -54,12 +56,256 @@ hw4
 captainlevi@hw4:~$ ip -brief address
 lo               UNKNOWN        127.0.0.1/8 ::1/128
 eth0             UP             10.10.1.34/24 metric 100 fe80::d20d:1dff:fedf:45f3/64
-
 ```
 
 - Диапазон подсети:`10.10.1.0/24`
 - Внутренний IP ВМ:`10.10.1.34`
 - Внешний IP:`51.250.75.242`
+
+## 6 + 1 баллов — создать ВМ и сеть через Terraform
+Перед созданием: в`main.tf` заменить:
+- `cloud_id` и `folder_id` в блоке `provider`: свои id облака и папки;
+- публичный SSH-ключ в `metadata.ssh-keys`: свой публичны ssh-ключ.
+```bash
+$env:YC_TOKEN = yc iam create-token
+terraform init
+terraform apply
+ssh ubuntu@<значение ex_ip>
+```
+
+Результаты:
+
+```bash
+PS C:\Users\Admin\PycharmProjects\hw_4_cloud\6> $env:YC_TOKEN = yc iam create-token
+
+You are going to be authenticated via subject-id 'ajentn4p62vk27aljldv'.
+Authentication web site will be opened.
+After your successful authentication, you will be redirected to cloud console.
+
+PS C:\Users\Admin\PycharmProjects\hw_4_cloud\6> terraform apply
+data.yandex_compute_image.ubuntu: Reading...
+data.yandex_compute_image.ubuntu: Read complete after 1s [id=fd80esghkdgllqnqvf9a]
+
+Terraform used the selected providers to generate the following execution plan. Resource actions are indicated with the
+following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # yandex_compute_instance.vm will be created
+  + resource "yandex_compute_instance" "vm" {
+      + created_at                = (known after apply)
+      + folder_id                 = (known after apply)
+      + fqdn                      = (known after apply)
+      + gpu_cluster_id            = (known after apply)
+      + hardware_generation       = (known after apply)
+      + hostname                  = "hw4-vm"
+      + id                        = (known after apply)
+      + maintenance_grace_period  = (known after apply)
+      + maintenance_policy        = (known after apply)
+      + metadata                  = {
+          + "ssh-keys" = "ubuntu:ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFOD/DPLRbrZi1xRZUsC25zn/JF5C8ITlMBG7q7mrGMH admin@DESKTOP-UTLULQU"
+        }
+      + name                      = "hw4-vm"
+      + network_acceleration_type = "standard"
+      + platform_id               = "standard-v3"
+      + reserved_instance_pool_id = (known after apply)
+      + status                    = (known after apply)
+      + zone                      = (known after apply)
+
+      + boot_disk {
+          + auto_delete = true
+          + device_name = (known after apply)
+          + disk_id     = (known after apply)
+          + mode        = (known after apply)
+
+          + initialize_params {
+              + block_size  = (known after apply)
+              + description = (known after apply)
+              + image_id    = "fd80esghkdgllqnqvf9a"
+              + name        = (known after apply)
+              + size        = 10
+              + snapshot_id = (known after apply)
+              + type        = "network-hdd"
+            }
+        }
+
+      + metadata_options (known after apply)
+
+      + network_interface {
+          + index              = (known after apply)
+          + ip_address         = (known after apply)
+          + ipv4               = true
+          + ipv6               = (known after apply)
+          + ipv6_address       = (known after apply)
+          + mac_address        = (known after apply)
+          + nat                = true
+          + nat_ip_address     = (known after apply)
+          + nat_ip_version     = (known after apply)
+          + security_group_ids = (known after apply)
+          + subnet_id          = (known after apply)
+        }
+
+      + placement_policy (known after apply)
+
+      + resources {
+          + core_fraction = 20
+          + cores         = 2
+          + memory        = 2
+        }
+
+      + scheduling_policy (known after apply)
+    }
+
+  # yandex_vpc_network.net will be created
+  + resource "yandex_vpc_network" "net" {
+      + created_at                = (known after apply)
+      + default_security_group_id = (known after apply)
+      + folder_id                 = (known after apply)
+      + id                        = (known after apply)
+      + labels                    = (known after apply)
+      + name                      = "hw4"
+      + subnet_ids                = (known after apply)
+    }
+
+  # yandex_vpc_security_group.sg will be created
+  + resource "yandex_vpc_security_group" "sg" {
+      + created_at = (known after apply)
+      + folder_id  = (known after apply)
+      + id         = (known after apply)
+      + labels     = (known after apply)
+      + name       = "hw4-vm-sg"
+      + network_id = (known after apply)
+      + status     = (known after apply)
+
+      + egress {
+          + from_port         = -1
+          + id                = (known after apply)
+          + labels            = (known after apply)
+          + port              = -1
+          + protocol          = "ANY"
+          + to_port           = -1
+          + v4_cidr_blocks    = [
+              + "0.0.0.0/0",
+            ]
+          + v6_cidr_blocks    = []
+            # (3 unchanged attributes hidden)
+        }
+
+      + ingress {
+          + from_port         = -1
+          + id                = (known after apply)
+          + labels            = (known after apply)
+          + port              = 22
+          + protocol          = "TCP"
+          + to_port           = -1
+          + v4_cidr_blocks    = [
+              + "0.0.0.0/0",
+            ]
+          + v6_cidr_blocks    = []
+            # (3 unchanged attributes hidden)
+        }
+    }
+
+  # yandex_vpc_subnet.subnet will be created
+  + resource "yandex_vpc_subnet" "subnet" {
+      + created_at     = (known after apply)
+      + folder_id      = (known after apply)
+      + id             = (known after apply)
+      + labels         = (known after apply)
+      + name           = "hw4-subnet"
+      + network_id     = (known after apply)
+      + v4_cidr_blocks = [
+          + "10.10.1.0/24",
+        ]
+      + v6_cidr_blocks = (known after apply)
+      + zone           = "ru-central1-a"
+    }
+
+Plan: 4 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + ex_ip = (known after apply)
+
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value: yes
+
+yandex_vpc_network.net: Creating...
+yandex_vpc_network.net: Creation complete after 3s [id=enp5gk79d221tj1sp60j]
+yandex_vpc_subnet.subnet: Creating...
+yandex_vpc_security_group.sg: Creating...
+yandex_vpc_subnet.subnet: Creation complete after 1s [id=e9bo4dsk2vltlqocgg78]
+yandex_vpc_security_group.sg: Creation complete after 4s [id=enpb3l4unc8t9giifugo]
+yandex_compute_instance.vm: Creating...
+yandex_compute_instance.vm: Still creating... [00m10s elapsed]
+yandex_compute_instance.vm: Still creating... [00m20s elapsed]
+yandex_compute_instance.vm: Still creating... [00m30s elapsed]
+yandex_compute_instance.vm: Still creating... [00m40s elapsed]
+yandex_compute_instance.vm: Creation complete after 42s [id=fhmjj0pdn5tht5fa3b1h]
+
+Apply complete! Resources: 4 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+ex_ip = "89.169.145.181"
+PS C:\Users\Admin\PycharmProjects\hw_4_cloud\6> ssh ubuntu@89.169.145.181
+The authenticity of host '89.169.145.181 (89.169.145.181)' can't be established.
+ED25519 key fingerprint is SHA256:a4Q8NpPv4NYGmRHgkZ0VIpUejvaNY8v6mapvypLfJjk.
+This key is not known by any other names.
+Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+Warning: Permanently added '89.169.145.181' (ED25519) to the list of known hosts.
+Welcome to Ubuntu 22.04.5 LTS (GNU/Linux 5.15.0-204-generic x86_64)
+
+ * Documentation:  https://help.ubuntu.com
+ * Management:     https://landscape.canonical.com
+ * Support:        https://ubuntu.com/pro
+
+ System information as of Sun Dec 13 15:52:11 UTC 2026
+
+  System load:  0.0               Processes:             92
+  Usage of /:   20.3% of 9.04GB   Users logged in:       0
+  Memory usage: 8%                IPv4 address for eth0: 10.10.1.32
+  Swap usage:   0%
+
+
+Expanded Security Maintenance for Applications is not enabled.
+
+0 updates can be applied immediately.
+
+Enable ESM Apps to receive additional future security updates.
+See https://ubuntu.com/esm or run: sudo pro status
+
+
+The list of available updates is more than a week old.
+To check for new updates run: sudo apt update
+
+
+The programs included with the Ubuntu system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Ubuntu comes with ABSOLUTELY NO WARRANTY, to the extent permitted by
+applicable law.
+
+To run a command as administrator (user "root"), use "sudo <command>".
+See "man sudo_root" for details.
+
+ubuntu@hw4-vm:~$ hostname
+hw4-vm
+ubuntu@hw4-vm:~$ ip -brief address
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+eth0             UP             10.10.1.32/24 metric 100 fe80::d20d:13ff:fe98:32db/64
+```
+![img.png](6/6+1-net.png)
+![img.png](6/6+1-subnet.png)
+![img.png](6/6+1-vm1.png)
+![img.png](6/6+1-vm2.png)
+- Диапазон подсети:`10.10.1.0/24`
+- Внутренний IP ВМ:`10.10.1.32`
+- Внешний IP:`89.169.145.181`
 
 ## 8 баллов — ВМ за балансировщиком
 
@@ -78,65 +324,3 @@ eth0             UP             10.10.1.34/24 metric 100 fe80::d20d:1dff:fedf:45
 **Сдать:** схему инфраструктуры, настройки доступа и подтверждения трёх проверок. После записи доказательств ресурсы можно удалить
 
 **Критерий:** один сервер за балансировщиком, балансировщик без health checks или открытый прямой доступ к приложению не закрывают уровень на 8.
-
-## 10 баллов — очередь и автомасштабирование прерываемых ВМ
-
-### Архитектура
-
-```mermaid
-flowchart TD
-    C["Клиент"] --> LB["Балансировщик"]
-    LB --> A["API"]
-    A --> Q["Очередь заданий"]
-    subgraph G["Группа прерываемых ВМ"]
-        W1["Обработчик 1"]
-        W2["Обработчик 2"]
-        WN["Обработчик N"]
-    end
-    Q --> W1
-    Q --> W2
-    Q --> WN
-    W1 --> R["Хранилище результатов"]
-    W2 --> R
-    WN --> R
-```
-
-### Что реализовать
-
-1. **API**. С помощью serverless функций
-2. **Очередь.** Создайте очередь. Доступ к отправке и получению сообщений должен требовать авторизации
-3. **Обработчики.** Создайте группу в Compute Cloud Instance Groups с прерываемыми ВМ в шаблоне. Каждая ВМ получает задания из очереди и обрабатывает их. Новые ВМ должны запускать обработчик автоматически: через образ, cloud-init, startup script или аналог
-4. **Результат.** Сохраняйте результат на внешнее от ВМ хранилище, например в объектном хранилище(рекомендуется) или БД. Для каждого задания должны быть видны `task_id`, идентификатор обработчика и итог выполнения
-5. **Автомасштабирование.** Настройте в Compute Cloud Instance Groups автоматическое увеличение и уменьшение числа обработчиков по метрике заполнения очереди. Для демонстрации используйте минимум 1 и максимум 3 ВМ. Подберите порог и периоды измерения/стабилизации так, чтобы рост и последующее уменьшение были наблюдаемы
-6. **Обработка сбоев.** Подтверждайте сообщение или удаляйте его из очереди только после успешной обработки и сохранения результата. Если обработчик прервался до подтверждения, задание должно стать доступным для повторной обработки. Повторная доставка не должна создавать несколько итоговых результатов для одного `task_id`
-
-### Обязательная демонстрация
-
-1. Покажите группу из одной worker-ВМ и пустую очередь
-2. Отправьте через балансировщик достаточно заданий, чтобы образовалась очередь
-3. Покажите, что группа автоматически выросла хотя бы до двух ВМ и задания выполнялись несколькими обработчиками
-4. Дождитесь завершения заданий и автоматического уменьшения группы до одной ВМ. Не меняйте размер группы вручную во время этой проверки
-5. Отдельно покажите восстановление после потери worker-ВМ: прервите её во время незавершённой задачи. Группа должна восстановить требуемую численность, а неподтверждённое задание — успешно выполниться после повторной доставки
-
-**Сдать:**
-
-- **Видео с процессом работы**
-- Графики или последовательность скриншотов с общими временными отметками: нагрузка очереди и количество ВМ
-- Примеры результатов и подтверждение повторного выполнения задания после сбоя
-
-## Как сдавать
-
-На 4 достаточно скриншота(-ов). Для остальных уровней сдайте короткий отчёт в Markdown или PDF: ФИО, ожидаемое кол-во баллов, ожидаемые Terraform-бонусы, выполненные шаги и доказательства проверок. Код и конфигурацию приложите архивом или ссылкой на репозиторий
-
-Используйте минимальные конфигурации и оповещение о расходах. После демонстрации удалите ненужные ресурсы, включая балансировщик, NAT, ВМ, диски, образы и зарезервированные IP.
-
-#### Докер образы для 8 и 10 баллов
-
-Для получения нужных образов выполните команды рядом с ними
-
-| Сервис | Команда |
-| --- | --- |
-| web приложение(8 баллов) | docker pull cr.yandex/crpnt321eg8cp4nfqpo0/cloud-hw4-web:sha256:a9b522db163bc8ec68d9fd91f5cde481109f737d81276914f66dc7ddd2f4294a |
-| worker(10 баллов) | docker pull cr.yandex/crpnt321eg8cp4nfqpo0/cloud-hw4-worker:sha256:3b776faf323187d23ed4983a2bee7f6a6a98ad904ce2a15922401252950ea384 |
-| API(10 баллов) | docker pull cr.yandex/crpnt321eg8cp4nfqpo0/cloud-hw4-api:sha256:415bab98267a82293faceed9370f62f8012835492c1d4a2a21517514b166e9ab |
-| Генератор нагрузки(10 баллов) | docker pull cr.yandex/crpnt321eg8cp4nfqpo0/cloud-hw4-load:sha256:4b1f905580296ccf0e5c81e6bdb2876ba194f0ceea3442dad81798176c54afef |
